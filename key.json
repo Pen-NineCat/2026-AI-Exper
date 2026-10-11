@@ -1,0 +1,112 @@
+{
+  "reading": {
+    "id": null, // UUIDv1，字符串
+    "type": "reading", // 题型，字符串 允许 reading, seven choose five, cloze, grammar_fill
+    "source_site": null, // 来源网站，字符串
+    "source": null, // 来源试卷，或者书，字符串 可以为null，因为不是每道题都有归属
+    "text": null, // 正文，字符串
+    "question": [ // 问题，数组 有多少问题就有多少项
+      {
+        "question_content": null, // 问题内容，字符串
+        "option_a": null, // 选项A内容，字符串
+        "option_b": null, // 选项B内容，字符串
+        "option_c": null, // 选项C内容，字符串
+        "option_d": null, // 选项D内容，字符串
+        "answer": null // 答案，字符串
+      }
+    ],
+    "qa_confidence": null // 置信度，字符串 允许 High, Medium, Low 
+  },
+  "seven choose five": {
+    "id": null, // UUIDv1，字符串
+    "type": "seven choose five", // 题型
+    "source_site": null, // 来源网站，字符串
+    "source": null, // 来源试卷，或者书，字符串 可以为null，因为不是每道题都有归属
+    "text": null, // 正文，不带选项，但是要有题号，并且归一化从1开始，字符串
+    "option_a": null, // 选项A内容，字符串
+    "option_b": null, // 选项B内容，字符串
+    "option_c": null, // 选项C内容，字符串
+    "option_d": null, // 选项D内容，字符串
+    "option_e": null, // 选项E内容，字符串
+    "option_f": null, // 选项F内容，字符串
+    "option_g": null, // 选项G内容，字符串
+    "answer": [], // 答案，字符串数组 大小为5，允许 "A"-"G" 这几个选项的字符串
+    "qa_confidence": null // 允许 High, Medium, Low 
+  },
+  "grammar_fill": {
+    "id": null, // UUIDv1，字符串
+    "type": "grammar_fill", // 题型
+    "source_site": null, // 来源网站，字符串
+    "source": null, // 来源试卷，或者书，字符串 可以为null，因为不是每道题都有归属
+    "text": null, // 正文，字符串
+    "answer": [], // 答案，字符串数组
+    "qa_confidence": null // 置信度，字符串 允许 High, Medium, Low 
+  },
+  "cloze": {
+    "id": null, // UUIDv1，字符串
+    "type": "cloze", // 题型
+    "source_site": null, // 来源网站，字符串
+    "source": null, // 来源试卷，或者书，字符串 可以为null，因为不是每道题都有归属
+    "text": null, // 正文，字符串
+    "question": [
+      {
+        "option_a": null, // 选项A，字符串
+        "option_b": null, // 选项B，字符串
+        "option_c": null, // 选项C，字符串
+        "option_d": null, // 选项D，字符串
+        "answer": null // 答案，字符串
+      }
+    ]
+  }
+}
+
+// 例如
+// 完型填空
+// In April last year, I saw a post on the PNP (Pilots N Paws) website from a family in Topeka. They had to move to Virginia but they were on a very tight  __41__ . They could not afford to pay for  __42__  for their dog, Tiffy, and  __43__  wanted to take her with them.
+// It just  __44__  that I was planning another PNP flight with another pilot, Karen, who  __45__  to take Tiffy from Kansas City to Virginia. What I was to do was fly to Topeka to  __46__  Tiffy.
+// When I met Tiffy’s owners, they seemed very  __47__ . George, the husband, was trying to be calm, but I could tell this was  __48__  for him, having to leave his dog to a  __49__  and trust that everything would  __50__ .
+// After some goodbyes, I asked George and his wife to help me  __51__  Tiffy into the plane. I promised to take care of Tiffy and  __52__  them as soon as we got to Kansas City.
+// The flight was  __53__ , and Tiffy was a great passenger. The next day, she  __54__  with Karen and made it back to George in Virginia within a few days. He was so  __55__  and sent me a nice e-mail with pictures. It felt great to know that I had helped bring this family together again.
+// 41. A. turn	B. budget	C. schedule	D. connection
+// 42. A. food	B. shelter	C. medicine	D. transportation
+// 43. A. desperately	B. temporarily	C. secretly	D. originally
+// 44. A. appeared	B. proved	C. happened	D. showed
+// 45. A. waited	B. offered	C. hurried	D. failed
+// 46. A. see off	B. look for	C. hand over	D. pick up
+// 47. A. confused	B. nervous	C. annoyed	D. curious
+// 48. A. hard	B. fine	C. common	D. lucky
+// 49. A. coworker	B. passenger	C. stranger	D. neighbor
+// 50. A. speed up	B. work out	C. come back	D. take off
+// 51. A. feed	B. follow	C. change	D. load
+// 52. A. call	B. join	C. leave	D. serve
+// 53. A. unnecessary	B. unexpected	C. unavoidable	D. uneventful
+// 54. A. returned	B. fought	C. flew	D. agreed
+// 55. A. thankful	B. generous	C. proud	D. sympathetic
+// 答案是 BDACB DBACB BDADC
+
+// 最终解析为
+//   {
+//    "id": "3f1845a717ba",
+//    "type": "cloze",
+//    "source_site": "shijuan1",
+//    "source": "2007年上海高考英语真题试卷",
+//    "text": "In April last year, I saw a post on the PNP (Pilots N Paws) website from a family in Topeka. They had to move to Virginia but they were on a very tight  __1__ . They could not afford to pay for  __2__  for their dog, Tiffy, and  __3__  wanted to take her with them.It just  __4__  that I was planning another PNP flight with another pilot, Karen, who  __5__  to take Tiffy from Kansas City to Virginia. What I was to do was fly to Topeka to  __6__  Tiffy.When I met Tiffy`s owners, they seemed very  __7__ . George, the husband, was trying to be calm, but I could tell this was  __8__  for him, having to leave his dog to a  __9__  and trust that everything would  __10__ .After some goodbyes, I asked George and his wife to help me  __11__  Tiffy into the plane. I promised to take care of Tiffy and  __52__  them as soon as we got to Kansas City.The flight was  __13__ , and Tiffy was a great passenger. The next day, she  __14__  with Karen and made it back to George in Virginia within a few days. He was so  __15__  and sent me a nice e-mail with pictures. It felt great to know that I had helped bring this family together again."
+//    "question": [
+//      {
+//        "option_a": "turn",
+//        "option_b": "budget",
+//        "option_c": "schedule", 
+//        "option_d": "connection", 
+//        "answer": "B"
+//      },
+//      {
+//        "option_a": "food",
+//        "option_b": "shelter",
+//        "option_c": "medicine", 
+//        "option_d": "transportation", 
+//        "answer": "D"
+//      },
+//      // 还有，我就不列出来了
+//    ],
+//    "qa_confidence": "High"
+//  }

@@ -1,0 +1,12 @@
+# 主机（服务端 + 前端静态托管）
+fastapi>=0.115
+uvicorn>=0.30
+
+# 模型机 Agent
+httpx>=0.27
+
+# 配置
+pyyaml>=6
+
+# 测试（可选）
+pytest>=8

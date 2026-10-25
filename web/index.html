@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K12 英语基准评测台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css?v=20261119b">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">K12</span>
+    <span class="brand-name">英语基准评测台</span>
+  </div>
+
+  <nav class="tabs" aria-label="主导航">
+    <button type="button" class="tab is-active" data-nav="overview">总览</button>
+    <button type="button" class="tab" data-nav="models">模型</button>
+    <button type="button" class="tab" data-nav="agents">端点</button>
+    <button type="button" class="tab" data-nav="detail">明细</button>
+    <button type="button" class="tab" data-nav="settings">设置</button>
+  </nav>
+
+  <div class="topbar-right">
+    <span class="run-chip" id="runChip" title="当前评测 run">—</span>
+    <span class="state-chip" id="stateChip">
+      <span class="dot dot-gray" aria-hidden="true"></span>
+      <span id="stateChipText">连接中</span>
+    </span>
+    <button type="button" class="btn btn-ghost" id="retryFailedBtn" title="把 failed 任务改回 pending">重试失败</button>
+    <button type="button" class="btn btn-ghost" id="togglePauseBtn" title="暂停后 /next 返回 204，已领任务照常做完">暂停</button>
+    <a class="btn btn-primary" id="exportLink" href="/api/export.csv" download>导出</a>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="crumb-row">
+    <div class="crumb" id="crumb">
+      <span>总览</span><span class="sep">/</span><span id="crumbRun">—</span>
+      <span class="sep">/</span><span id="crumbDataset">—</span>
+    </div>
+    <div class="refresh-note">
+      <span class="pulse" id="refreshPulse" aria-hidden="true"></span>
+      <span id="refreshNote">轮询 2s</span>
+    </div>
+  </div>
+
+  <div class="banner" id="errorBanner" hidden>
+    <span id="errorText">无法连接服务器</span>
+    <button type="button" class="btn btn-small" id="errorRetryBtn">立即重试</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="核心指标"></section>
+
+  <div class="grid grid-main">
+    <section class="card" id="modelsCard" aria-labelledby="modelsTitle">
+      <header class="card-head">
+        <h2 class="card-title" id="modelsTitle">模型进度 <span class="card-hint" id="modelsHint"></span></h2>
+        <span class="card-note">每 2 s 轮询</span>
+      </header>
+      <div class="card-body" id="modelsBody"></div>
+    </section>
+
+    <section class="card" id="agentsCard" aria-labelledby="agentsTitle">
+      <header class="card-head">
+        <h2 class="card-title" id="agentsTitle">端点状态</h2>
+        <span class="card-note" id="agentsNote"></span>
+      </header>
+      <div class="card-body" id="agentsBody"></div>
+    </section>
+  </div>
+
+  <div class="grid grid-secondary">
+    <section class="card" id="typesCard" aria-labelledby="typesTitle">
+      <header class="card-head">
+        <h2 class="card-title" id="typesTitle">分题型正确率</h2>
+        <span class="card-note">正确 ÷ 已完成</span>
+      </header>
+      <div class="card-body" id="typesBody"></div>
+    </section>
+
+    <section class="card" id="latencyCard" aria-labelledby="latencyTitle">
+      <header class="card-head">
+        <h2 class="card-title" id="latencyTitle">各模型平均响应</h2>
+        <span class="card-note">端点侧墙钟，不含排队</span>
+      </header>
+      <div class="card-body" id="latencyBody"></div>
+    </section>
+
+    <section class="card" id="eventsCard" aria-labelledby="eventsTitle">
+      <header class="card-head">
+        <h2 class="card-title" id="eventsTitle">最近事件</h2>
+        <span class="card-note" id="eventsNote">最近 8 条</span>
+      </header>
+      <div class="card-body" id="eventsBody"></div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-note">
+      正确率 = 正确 ÷ 已完成；未完成 = 待跑 + 运行中 + 失败；响应时间不含排队。
+    </div>
+    <div class="footer-check" id="footerCheck"></div>
+  </footer>
+</main>
+
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <header class="drawer-head">
+    <div class="drawer-head-text">
+      <h2 class="drawer-title" id="drawerTitle">任务明细</h2>
+      <p class="drawer-sub" id="drawerSub"></p>
+    </div>
+    <button type="button" class="icon-btn" id="drawerClose" aria-label="关闭明细">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <div class="drawer-toolbar" id="drawerToolbar" hidden>
+    <label class="field">
+      <span>模型</span>
+      <select id="filterModel"></select>
+    </label>
+    <label class="field">
+      <span>状态</span>
+      <select id="filterStatus">
+        <option value="">全部</option>
+        <option value="unfinished">未完成（待跑/运行）</option>
+        <option value="pending">待跑</option>
+        <option value="running">运行中</option>
+        <option value="done">已完成</option>
+        <option value="failed">执行失败</option>
+        <option value="reported">报告失败</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-ghost btn-small" id="drawerReload">刷新</button>
+    <span class="toolbar-spacer"></span>
+    <span class="toolbar-meta" id="drawerMeta"></span>
+  </div>
+
+  <div class="drawer-body" id="drawerBody"></div>
+
+  <footer class="drawer-foot" id="drawerFoot" hidden>
+    <button type="button" class="btn btn-ghost btn-small" id="pagePrev">上一页</button>
+    <span class="page-info" id="pageInfo">—</span>
+    <button type="button" class="btn btn-ghost btn-small" id="pageNext">下一页</button>
+  </footer>
+</aside>
+
+<dialog class="settings" id="settingsDialog" aria-labelledby="settingsTitle">
+  <form method="dialog" class="settings-form" id="settingsForm">
+    <header class="settings-head">
+      <h2 id="settingsTitle">设置</h2>
+      <button type="submit" class="icon-btn" aria-label="关闭设置" value="close">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <div class="settings-body">
+      <fieldset class="settings-group">
+        <legend>页面</legend>
+        <label class="check">
+          <input type="checkbox" id="optAutoRefresh" checked>
+          <span>自动轮询 <code>GET /api/stats</code></span>
+        </label>
+        <label class="field-row">
+          <span>轮询间隔</span>
+          <select id="optInterval">
+            <option value="1000">1 s</option>
+            <option value="2000" selected>2 s（设计默认）</option>
+            <option value="5000">5 s</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>评测信息（只读）</legend>
+        <dl class="kv" id="settingsInfo"></dl>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>维护操作</legend>
+        <p class="settings-help">
+          重新判分只读数据库里的原始输出，重算 S0/S1/S2 三档，不会重新请求模型。
+        </p>
+        <button type="button" class="btn btn-ghost" id="rescoreBtn">重新判分（rescore）</button>
+      </fieldset>
+    </div>
+
+    <footer class="settings-foot">
+      <button type="submit" class="btn btn-primary" value="close">完成</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./app.js?v=20261119b"></script>
+</body>
+</html>

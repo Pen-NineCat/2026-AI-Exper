@@ -1,0 +1,51 @@
+# K12 高中英语基准评测 · 主机配置
+# 对应 docs/DESIGN.md §10.3；相对路径以本文件所在目录为基准。
+
+server:
+  host: 0.0.0.0          # 热点 LAN 内其他机器要能访问
+  port: 8000
+  db: ./data/k12_bench.sqlite3
+  web_dir: ./web
+  page_size: 50
+  page_size_max: 200
+  raw_limit: 262144       # tasks.raw 落库上限（256 KB）
+  raw_hard_limit: 2097152 # 超过则 413，防止异常响应撑爆数据库（2 MB）
+  thinking_limit: 262144  # tasks.thinking（思维链）落库上限（256 KB，超长截断保存）
+
+dataset:
+  path: ./final_dataset/dataset.json
+  name: final_dataset
+  seed: k12-2026-11-baseline   # ord = 排序键 sha256(seed + item_id)
+
+scope:
+  exclude_file: ./docs/exclusions.json
+
+run:
+  id: k12-en-2026-11
+  label: K12 英语基线 · 2026-11
+  prompt_version: "2"     # v2：按题号返回 JSON 对象；题目异常返回 {"error": ...}
+  # 上下文窗口：思维链和最终答案共用。16k 对会思考的模型偏紧（思考写到一半就
+  # 可能挤掉答案），这里放大到 32k；27B 机器若 OOM/太慢再单独降回 16384。
+  # 若仍有任务 done_reason=length（页面/统计可见），继续加大 num_ctx（显存换上下文）。
+  num_ctx: 32768
+  # -1 = 不限制生成 token：生成到 EOS 或 num_ctx 用尽为止。原来 256 会被
+  # 思维链整段吃掉，答案还没输出就 done_reason=length 截断。
+  num_predict: -1
+  # 思考开关：null/省略 = 沿用模型默认（推荐，思考模型默认就会思考并单独返回
+  # thinking）；true/false = 强制开/关；low/medium/high = 模型自带档位（如 gpt-oss）。
+  # 非思考模型遇到 think=true 会返回 400，Agent 会自动去掉 think 重试。
+  think: false
+  temperature: 0
+  top_p: 1
+  seed: 42
+  keep_alive: 30m
+  timeout_s: 900          # 单任务 15 分钟：超时一次即判 failed、不回队（Agent 提前 20s 中止流并回传部分输出）
+  max_attempts: 3         # 连续 3 次请求失败 → failed（超时不走重试）
+  backoff_s: 30           # 失败退避
+  heartbeat_timeout_s: 60 # 心跳超时即收回 running
+  degraded_after_s: 30    # 心跳 30–60 s 判降级
+  maintenance_interval_s: 5
+  poll_interval_s: 2      # Agent 空轮询间隔
+
+# 端点与模型不再写死：Agent 启动后 POST /api/agent/register 上报自己的
+# name（端点 id）与 model（Ollama tag），服务端按模型自动生成任务。

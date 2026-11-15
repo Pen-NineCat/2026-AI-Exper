@@ -1,0 +1,12 @@
+[project]
+name = "shijuan1-crawler"
+version = "0.1.0"
+description = "高中英语公开试卷采集与 JSON 整理脚本"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+]
+
+[tool.uv]
+package = false
